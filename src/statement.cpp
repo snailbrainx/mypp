@@ -346,10 +346,12 @@ Statement::Execute ()
     {
       CHECK_NE (batchSize, BATCH_UNDEFINED) << "No parameters have been bound";
 
-      if (batchSize > 1)
-        CHECK_EQ (
-            mysql_stmt_attr_set (stmt, STMT_ATTR_ARRAY_SIZE, &batchSize),
-            0);
+      /* Resetting a statement does not clear the array size, so we have to
+         set it also for a single row (where zero turns off batch mode).  */
+      const unsigned arraySize = (batchSize > 1 ? batchSize : 0);
+      CHECK_EQ (
+          mysql_stmt_attr_set (stmt, STMT_ATTR_ARRAY_SIZE, &arraySize),
+          0);
 
       if (batchSize == 0)
         execute = false;

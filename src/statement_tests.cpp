@@ -316,6 +316,12 @@ TEST_F (StatementTests, BindBatch)
   stmt.Bind<std::vector<std::string>> (1, {});
   stmt.Execute ();
 
+  /* Reuse the statement for a single row after the larger batch.  */
+  stmt.Reset ();
+  stmt.Bind<std::vector<int64_t>> (0, {4});
+  stmt.Bind<std::vector<std::string>> (1, {"d"});
+  stmt.Execute ();
+
   stmt.Prepare (0, R"(
     SELECT `id`, `name`
       FROM `test`
@@ -331,6 +337,9 @@ TEST_F (StatementTests, BindBatch)
   ASSERT_TRUE (stmt.Fetch ());
   EXPECT_EQ (stmt.Get<int64_t> ("id"), 3);
   EXPECT_EQ (stmt.Get<std::string> ("name"), "c");
+  ASSERT_TRUE (stmt.Fetch ());
+  EXPECT_EQ (stmt.Get<int64_t> ("id"), 4);
+  EXPECT_EQ (stmt.Get<std::string> ("name"), "d");
   EXPECT_FALSE (stmt.Fetch ());
 }
 
