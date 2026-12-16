@@ -188,6 +188,16 @@ Statement::BindNull (const unsigned num, const std::vector<bool>& nullMask)
   CHECK_NE (bnd->buffer_type, 0)
       << "Column " << num
       << " should have been bound to some type before batch BindNull";
+
+  /* The indicators below are only used in batch mode, which we do not
+     use for a single row.  */
+  if (batchSize == 1)
+    {
+      if (nullMask[0])
+        BindNull (num);
+      return;
+    }
+
   const size_t offset = num * batchSize;
   /* u.indicator is of type char, which is compatible with the my_bool
      stored in isNull, so we can reuse that.  But double check this is true
